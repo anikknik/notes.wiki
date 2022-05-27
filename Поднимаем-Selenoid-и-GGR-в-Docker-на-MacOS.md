@@ -1,6 +1,7 @@
-## Данная статья рассчитана на пользователей MacOS и может пригодиться пользователям *nix.
+_Данная статья рассчитана на пользователей MacOS и может пригодиться пользователям *nix._
 
 # Selenoid
+
 Итак, Вы решили поднять локально Selenoid, но не знаете как к нему подступиться? 
 Предлагаю ознакомиться с одним из вариантов пошагового решения.
 
@@ -47,43 +48,85 @@ docker ps
 
 ![image](https://user-images.githubusercontent.com/63372457/170737441-46606bb4-c22f-4da8-8eb2-b62849125844.png)
 
-### Примечание:
+***
+
+# GGR
+
+Переходим в директорию aerokube
+> cd ~/.aerokube/
+
+Создаём в aerokube папку ggr
+> mkdir ggr
+
+Переходим в созданную папку
+> cd ggr/
+
+Создаём файл с логином и паролем
+> htpasswd -bc users.htpasswd test test-password
+
+Проверяем записался ли логин/пароль (пароль будет выведен в зашифрованном виде)
+> cat users.htpasswd
+
+В папке ggr создаём папку quota
+> mkdir quota
+
+Переходим в созданную папку
+> cd quota/
+
+Создаём файл test.xml
+> touch test.xml
+
+Открываем на редактирование
+> nano test.xml
+
+Подготавливаем и вставляем код
+
+
+    <qa:browsers xmlns:qa="urn:config.gridrouter.qatools.ru">
+
+      <browser name="chrome" defaultVersion="100.0"> //указываем браузер и версию
+
+       <version number="100.0">  //дублируем номер версии
+
+        <region name="eu-1">
+
+            <host name="192.168.0.103" port="4444" count="1"/>  ваш локальный ip-address
+
+        </region>
+
+       </version>
+
+      </browser>
+
+    </qa:browsers>
+
+Сохраняем файл 
+> 1. Нажимаем Control (^) + X; 
+> 1. Нажимаем Y;
+> 1. Подтверждаем нажатием Enter.
+
+Запускаем docker container (с пробросом портов)
+> docker run -d --name ggr -v ~/.aerokube/ggr:/etc/grid-router:ro -p 0.0.0.0:4445:4444 aerokube/ggr:latest-release.
+
+Проверяем запущенные контейнеры (или через приложение docker desktop)
+> docker ps
+
+Прописываем настройки selenoid в тесте и запускаем.
+
+### Примечания:
 Официальная документация говорит, что лучше выполнять команды без sudo, чтобы избежать нарушений при установке, то есть без прав админа. Но иногда на ресурсах встречается информация, что лучше делать с sudo, чтобы избежать проблем в дальнейшем. 
 
 Например, команда sudo chmod +x ./cm_linux_amd64
 
-***
-
-# GGR
-необходимо перейти в директорию selenoid, обычно можно выполнить командой cd ~/.aerokube/selenoid/ если не выбирали другой путь при установке
-далее с помощью команды ls -la можете открыть на просмотр содержание папки с полной информацией и скрытыми файлами
-и откатиться на один каталог назад, то есть в aerokube командой cd .. либо с превого шага прописать cd ~/.aerokube/
-далее создаём здесь папку ggr (или как вам удобнее) командой mkdir ggr
-и переходи в новую папку ggr командой cd ggr/
-далее вам нужно создать файл с логином и паролем командой htpasswd -bc users.htpasswd test test-password. Если Вам нужно создать файл в другой директории или командой htpasswd -bc /etc/grid-router/users.htpasswd test test-password  и терминал пишет, что htpasswd: cannot create file /etc/grid-router/users.htpasswd, то:
+Если Вам нужно создать файл в другой директории или командой htpasswd -bc /etc/grid-router/users.htpasswd test test-password  и терминал пишет, что htpasswd: cannot create file /etc/grid-router/users.htpasswd, то:
 создайте папки командой mkdir etc/grid-router
 перейдите в папку cd etc/grid-router
 создайте файл командой touch users.htpasswd и проверьте, что создан файл командой ls -la
 запишите логин и пароль в созданный файл командой htpasswd -bc users.htpasswd test test-password. Если проблема повторится, то пропишите sudo htpasswd -bc users.htpasswd test test-password и далее введите пароль Вашего пользователя ПК
-чтобы проверить записался ли логин пароль в Ваш файл выполните команду cat users.htpasswd. Будет выведена строка с логином и зашифрованым паролем.
-Далее нам нужно создать папку quota командой mkdir quota и перейти в неё командой cd quota/
-в папке нам необходимо создать файл test.xml командой touch test.xml
-открываем его на редактирование командой nano test.xml
-копируем и вставляем блок (подготовьте заранее, так как полностью переписывать файл в nano не самое удобное если первый раз):
-<qa:browsers xmlns:qa="urn:config.gridrouter.qatools.ru">
-<browser name="chrome" defaultVersion="100.0"> // выбираем браузер и версию
-    <version number="100.0"> // дублируем номер версии
-        <region name="eu-1">
-            <host name="192.168.0.103" port="4444" count="1"/> // ваш ip ПК локальный
-        </region>
-    </version>
-</browser>
-</qa:browsers>
-Сохраняем файл комбинацией Control (^) + X, далее на предложение нажимаем Y, далее подтверждаем нажатием Enter
-далее нужно стартануть docker container командой docker run -d --name ggr -v ~/.aerokube/ggr:/etc/grid-router:ro -p 0.0.0.0:4445:4444 aerokube/ggr:latest-release. ждём загрузку
-командой docker ps проверяем что контейнер запустился (или в dcoker desktop)
-меняем настройки selenoid в тесте и запускаем
 
+
+cd .. - переход на один каталог вверх
+ls -la содержимое папки с расширенной информацией и скрытыми файлами
 docker kill -sHUP ggr если мы обновили quota ggr (test.xml) нужно выполнить команду, чтобы перечитался файл и можно проверить, что перечитался командой docker logs ggr
 rm -rf ./*путь к папке* позволит удалить вдруг что лишнее создали
 
